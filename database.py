@@ -7,12 +7,15 @@ from utils import norm
 
 
 def _headers() -> dict:
-    return {
-        "apikey": SUPABASE_KEY or "",
-        "Authorization": f"Bearer {SUPABASE_KEY or ''}",
+    key = SUPABASE_KEY or ""
+    headers = {
+        "apikey": key,
         "Content-Type": "application/json",
     }
 
+    if key.startswith("eyJ"):
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
 
 async def sb_get(tabela: str, filtro: str = "") -> list[dict]:
     url = f"{SUPABASE_URL}/rest/v1/{tabela}?{filtro}" if filtro else f"{SUPABASE_URL}/rest/v1/{tabela}"
