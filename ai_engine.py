@@ -28,7 +28,10 @@ def _montar_system(tipo: str, contexto: str) -> str:
     return f"{_SYSTEM_BASE}\n\nTIPO DA CONSULTA: [{tipo}]\n{rotulo}:\n{contexto}"
 
 
-async def chamar_ia(uid: int, pergunta: str, tipo: str, contexto: str) -> str:
+async def chamar_ia(uid: int, pergunta: str, tipo: str, contexto: str) -> str | None:
+    if not GROQ_API_KEY:
+        log.error("GROQ_API_KEY não configurada no .env")
+        return None
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {GROQ_API_KEY}",
@@ -51,9 +54,10 @@ async def chamar_ia(uid: int, pergunta: str, tipo: str, contexto: str) -> str:
             r = await client.post(url, headers=headers, json=payload)
             if r.status_code != 200:
                 log.error(f"Groq HTTP {r.status_code}: {r.text}")
-                return "SIA temporariamente indisponível. Tente novamente em instantes."
+                return None
             data = r.json()
-            return data["choices"][0]["message"]["content"].strip()
+            conteudo = data["choices"][0]["message"]["content"].strip()
+            return conteudo or None
     except Exception as e:
         log.error(f"Groq erro: {e}")
-        return "SIA temporariamente indisponível. Tente novamente em instantes."
+        return None

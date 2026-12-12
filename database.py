@@ -73,9 +73,39 @@ async def sb_delete(tabela: str, filtro: str) -> bool:
         return False
 
 
+def _variacoes_codigo(codigo: str, prefixo: str, larguras: tuple[int, ...]) -> tuple[list[str], int | None]:
+    """Gera variações com/sem zeros à esquerda (ex.: E1 -> E1, E01, E001)."""
+    cod = codigo.upper().strip().replace("-", "")
+    if not cod.startswith(prefixo) or not cod[len(prefixo):].isdigit():
+        return ([cod] if cod else [], None)
+    num = int(cod[len(prefixo):])
+    candidatos = [cod]
+    for largura in larguras:
+        fmt = f"{prefixo}{num}" if largura == 0 else f"{prefixo}{num:0{largura}d}"
+        if fmt not in candidatos:
+            candidatos.append(fmt)
+    return (candidatos, num)
+
+
+def _escolher_melhor_match(rows: list[dict], candidatos: list[str]) -> dict | None:
+    if not rows:
+        return None
+    por_codigo = {(r.get("codigo") or "").upper(): r for r in rows}
+    for cand in candidatos:
+        if cand in por_codigo:
+            return por_codigo[cand]
+    return rows[0]
+
+
 async def repo_buscar_erro(codigo: str) -> dict | None:
-    cod = quote(codigo.upper().strip())
-    res = await sb_get("erros", f"codigo=eq.{cod}&limit=1")
+    candidatos, num = _variacoes_codigo(codigo, "E", (0, 2, 3))
+    if not candidatos:
+        return None
+    if num is not None:
+        lista = ",".join(candidatos)
+        res = await sb_get("erros", f"codigo=in.({lista})")
+        return _escolher_melhor_match(res, candidatos)
+    res = await sb_get("erros", f"codigo=eq.{quote(candidatos[0])}&limit=1")
     return res[0] if res else None
 
 
@@ -84,8 +114,18 @@ async def repo_listar_erros() -> list[dict]:
 
 
 async def repo_buscar_parametro(codigo: str) -> dict | None:
-    cod = quote(codigo.upper().strip())
-    res = await sb_get("parametros", f"codigo=eq.{cod}&limit=1")
+    candidatos, num = _variacoes_codigo(codigo, "P", (0, 3, 4))
+    if not candidatos:
+        return None
+    if num is not None:
+        lista = ",".join(candidatos)
+        res = await sb_get("parametros", f"codigo=in.({lista})")
+        encontrado = _escolher_melhor_match(res, candidatos)
+        if encontrado:
+            return encontrado
+        res_num = await sb_get("parametros", f"numero=eq.{num}&limit=1")
+        return res_num[0] if res_num else None
+    res = await sb_get("parametros", f"codigo=eq.{quote(candidatos[0])}&limit=1")
     return res[0] if res else None
 
 

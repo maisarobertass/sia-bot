@@ -12,7 +12,7 @@ from database import (
     repo_buscar_parametro,
     repo_registrar_atendimento,
 )
-from formatters import formatar_localizacoes, resumo_crud
+from formatters import formatar_fallback_tecnico, formatar_localizacoes, resumo_crud
 from handlers.callbacks import limpar_md
 from handlers.commands import (
     cmd_ajuda,
@@ -106,25 +106,36 @@ async def pipeline_processar_mensagem(update: Update, texto: str, uid: int, oper
 
     contexto_partes = []
     cabecalho = "📘 RESPOSTA TÉCNICA — SIA"
+    erro = None
+    param = None
+    manuais = []
 
     if tipo == "ERRO":
-        cabecalho = f"⚠️ DIAGNÓSTICO DE FALHA — {ref}"
+        ref_orig = ref
         erro = await repo_buscar_erro(ref)
         if erro:
+            ref = erro["codigo"]
             contexto_partes.append(f"ERRO {erro['codigo']}: {erro['nome']} | Severidade: {erro.get('severidade')} | Causa: {erro.get('causa')}")
+        cabecalho = f"⚠️ DIAGNÓSTICO DE FALHA — {ref}"
         manuais = await repo_buscar_manuais([ref])
+        if not manuais and ref_orig != ref:
+            manuais = await repo_buscar_manuais([ref_orig])
         contexto_partes.extend(m["content"] for m in manuais)
 
     elif tipo == "PARAM":
-        cabecalho = f"⚙️ FICHA TÉCNICA — {ref}"
+        ref_orig = ref
         param = await repo_buscar_parametro(ref)
         if param:
+            ref = param["codigo"]
             contexto_partes.append(
                 f"PARÂMETRO {param['codigo']}: {param['nome']} | Categoria: {param.get('categoria')} | "
                 f"Ajuste de fábrica: {param.get('ajuste_fabrica')} {param.get('unidade') or ''} | "
                 f"Somente leitura: {param.get('somente_leitura')}"
             )
+        cabecalho = f"⚙️ FICHA TÉCNICA — {ref}"
         manuais = await repo_buscar_manuais([ref])
+        if not manuais and ref_orig != ref:
+            manuais = await repo_buscar_manuais([ref_orig])
         contexto_partes.extend(m["content"] for m in manuais)
 
     else:
@@ -139,7 +150,13 @@ async def pipeline_processar_mensagem(update: Update, texto: str, uid: int, oper
 
     msg = await update.message.reply_text("⏳ Consultando base técnica...")
     resposta_ia = await chamar_ia(uid, texto, tipo, "\n\n".join(contexto_partes))
-    resposta_limpa = limpar_md(resposta_ia)
+    if resposta_ia:
+        resposta_limpa = limpar_md(resposta_ia)
+    else:
+        resposta_limpa = (
+            formatar_fallback_tecnico(erro=erro, param=param, manuais=manuais)
+            or "SIA temporariamente indisponível. Tente novamente em instantes."
+        )
     final = truncar(f"{cabecalho}\n\n{resposta_limpa}")
 
     hist_add(uid, "user", texto)

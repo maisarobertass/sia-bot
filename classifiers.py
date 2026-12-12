@@ -1,8 +1,8 @@
 import re
 from utils import norm
 
-_RE_ERRO = re.compile(r"\b(e\d{1,3})\b", re.IGNORECASE)
-_RE_PARAM = re.compile(r"\b(p\d{3,4})\b", re.IGNORECASE)
+_RE_ERRO = re.compile(r"\be-?(\d{1,3})\b", re.IGNORECASE)
+_RE_PARAM = re.compile(r"\bp-?(\d{3,4})\b", re.IGNORECASE)
 
 _TERMOS_RELATORIO = ("relatorio", "historico", "atendimentos", "ultimos registros", "chamados")
 _TERMOS_LOCAL_INTENCAO = ("onde fica", "localizacao", "endereco", "mapa", "coordenadas", "como chegar")
@@ -16,11 +16,11 @@ def classificar(texto: str) -> tuple[str, str]:
 
     m_erro = _RE_ERRO.search(t_norm)
     if m_erro:
-        return ("ERRO", m_erro.group(1).upper())
+        return ("ERRO", f"E{m_erro.group(1)}")
 
     m_param = _RE_PARAM.search(t_norm)
     if m_param:
-        return ("PARAM", m_param.group(1).upper())
+        return ("PARAM", f"P{m_param.group(1)}")
 
     if any(p in t_norm for p in _TERMOS_RELATORIO):
         return ("RELATORIO", "")

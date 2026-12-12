@@ -68,3 +68,57 @@ def resumo_crud(dados: dict) -> str:
         f"Data/Hora: {dados.get('data_ocorrencia', '-')}\n"
         f"Descrição: {dados.get('descricao', '-')}"
     )
+
+
+def formatar_fallback_tecnico(
+    erro: dict | None = None,
+    param: dict | None = None,
+    manuais: list[dict] | None = None,
+) -> str:
+    """Monta resposta direta com os dados do banco quando a IA estiver indisponível."""
+    blocos = []
+
+    if erro:
+        linhas = [
+            f"Código: {erro.get('codigo', '-')}",
+            f"Nome da Falha: {erro.get('nome', '-')}",
+        ]
+        if erro.get("severidade"):
+            linhas.append(f"Severidade: {erro['severidade']}")
+        if erro.get("causa"):
+            linhas.append(f"Causas Prováveis: {erro['causa']}")
+        blocos.append("\n".join(linhas))
+
+    if param:
+        ajuste = param.get("ajuste_fabrica") or "N/A"
+        unidade = param.get("unidade") or ""
+        ajuste_fmt = f"{ajuste} {unidade}".strip()
+        obs = []
+        if param.get("somente_leitura"):
+            obs.append("Somente leitura")
+        if param.get("desabilitado"):
+            obs.append("Desabilitado")
+        linhas = [
+            f"Código: {param.get('codigo', '-')}",
+            f"Nome: {param.get('nome', '-')}",
+            f"Categoria: {param.get('categoria') or '-'}",
+            f"Ajuste de Fábrica: {ajuste_fmt}",
+        ]
+        if obs:
+            linhas.append(f"Observações: {', '.join(obs)}")
+        blocos.append("\n".join(linhas))
+
+    if manuais:
+        trechos = []
+        for i, m in enumerate(manuais[:2], 1):
+            conteudo = (m.get("content") or "").strip()
+            if conteudo:
+                trechos.append(f"Trecho {i}: {conteudo[:600]}")
+        if trechos:
+            blocos.append("Trechos encontrados nos manuais:\n" + "\n\n".join(trechos))
+
+    if not blocos:
+        return ""
+
+    aviso = "(IA indisponível no momento — exibindo dados diretos da base técnica)"
+    return aviso + "\n\n" + "\n\n".join(blocos)
