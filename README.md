@@ -56,7 +56,7 @@ Este projeto foi desenvolvido com o apoio de ferramentas de Inteligência Artifi
 ## Início rápido
 
 ```bash
-git clone https://github.com/SEU-USUARIO/sia-bot.git
+git clone https://github.com/maisarobertass/sia-bot.git
 cd sia-bot
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
