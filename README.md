@@ -6,15 +6,15 @@ Bot de Telegram para suporte técnico operacional. O operador digita um código 
 
 ## Principais funcionalidades
 
-| Módulo | O que faz |
-|---|---|
-| Diagnóstico de erros | Digite `E05`: o bot busca o erro na tabela `erros`, anexa trechos de manuais e pede à IA uma resposta estruturada |
-| Consulta de parâmetros | Digite `P401`: ficha técnica com categoria, ajuste de fábrica, unidade e flags |
-| Pergunta livre | Busca textual em `manuais_pdf` e resposta ancorada nesses trechos |
-| Localização | Busca de instalações por nome, sistema, localidade ou endereço, **sem IA** |
-| Chamados manuais | Fluxo guiado de 5 passos com confirmação, listagem, alteração de status e remoção |
-| Relatório e estatísticas | Últimos atendimentos, últimos chamados, ranking dos 8 erros mais consultados |
-| Status do sistema | Contagem de registros por tabela |
+| Módulo                   | O que faz                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Diagnóstico de erros     | Digite `E05`: o bot busca o erro na tabela `erros`, anexa trechos de manuais e pede à IA uma resposta estruturada |
+| Consulta de parâmetros   | Digite `P401`: ficha técnica com categoria, ajuste de fábrica, unidade e flags                                    |
+| Pergunta livre           | Busca textual em `manuais_pdf` e resposta ancorada nesses trechos                                                 |
+| Localização              | Busca de instalações por nome, sistema, localidade ou endereço, **sem IA**                                        |
+| Chamados manuais         | Fluxo guiado de 5 passos com confirmação, listagem, alteração de status e remoção                                 |
+| Relatório e estatísticas | Últimos atendimentos, últimos chamados, ranking dos 8 erros mais consultados                                      |
+| Status do sistema        | Contagem de registros por tabela                                                                                  |
 
 ## Princípios de projeto
 
@@ -41,13 +41,17 @@ Detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
 ## Stack
 
-| Função | Tecnologia |
-|---|---|
-| Linguagem | Python 3.11+ (asyncio) |
-| Telegram | python-telegram-bot 21.9 (polling) |
-| IA | Groq API, modelo `llama-3.3-70b-versatile`, chamadas HTTP com `httpx` |
-| Banco | Supabase (PostgreSQL via PostgREST) |
-| Configuração | python-dotenv |
+| Função       | Tecnologia                                                            |
+| ------------ | --------------------------------------------------------------------- |
+| Linguagem    | Python 3.11+ (asyncio)                                                |
+| Telegram     | python-telegram-bot 21.9 (polling)                                    |
+| IA           | Groq API, modelo `llama-3.3-70b-versatile`, chamadas HTTP com `httpx` |
+| Banco        | Supabase (PostgreSQL via PostgREST)                                   |
+| Configuração | python-dotenv                                                         |
+
+## Desenvolvimento assistido por IA
+
+Este projeto foi desenvolvido com o apoio de ferramentas de Inteligência Artificial generativa como acelerador na estruturação do código, refatoração e documentação técnica. A definição da arquitetura, modelagem do banco de dados no Supabase, configuração das integrações (Telegram Bot API e Groq), revisão do código e validação funcional em ambiente real foram conduzidas e validadas manualmente durante todo o processo.
 
 ## Início rápido
 
@@ -92,32 +96,32 @@ sia-bot/
 
 ## Comandos do bot
 
-| Comando | Função |
-|---|---|
-| `/start` | Menu principal |
-| `/ajuda` | Guia de uso |
-| `/limpar` | Apaga o histórico da conversa |
-| `/cancelar` | Cancela o fluxo ativo |
-| `/status` | Contagem de registros e saúde geral |
-| `/relatorio` | Atendimentos e chamados recentes |
-| `/erros` · `/parametros` | Listas navegáveis com botão de diagnóstico |
-| `/erros_comuns` | Top 8 erros mais consultados |
-| `/locais` · `/buscar <nome>` | Lista e busca de instalações |
-| `/registro [add\|listar\|ver N\|editar N\|remover N]` | Gestão de chamados |
+| Comando                                               | Função                                     |
+| ----------------------------------------------------- | ------------------------------------------ |
+| `/start`                                              | Menu principal                             |
+| `/ajuda`                                              | Guia de uso                                |
+| `/limpar`                                             | Apaga o histórico da conversa              |
+| `/cancelar`                                           | Cancela o fluxo ativo                      |
+| `/status`                                             | Contagem de registros e saúde geral        |
+| `/relatorio`                                          | Atendimentos e chamados recentes           |
+| `/erros` · `/parametros`                              | Listas navegáveis com botão de diagnóstico |
+| `/erros_comuns`                                       | Top 8 erros mais consultados               |
+| `/locais` · `/buscar <nome>`                          | Lista e busca de instalações               |
+| `/registro [add\|listar\|ver N\|editar N\|remover N]` | Gestão de chamados                         |
 
 Referência completa em [`docs/REFERENCIA.md`](docs/REFERENCIA.md).
 
 ## Documentação
 
-| Documento | Conteúdo |
-|---|---|
+| Documento                                                  | Conteúdo                                                                                      |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [**DOCUMENTACAO_COMPLETA**](docs/DOCUMENTACAO_COMPLETA.md) | Manual único: BotFather, Groq, Supabase, execução, testes, implantação e solução de problemas |
-| [ARQUITETURA](docs/ARQUITETURA.md) | Camadas, fluxo de mensagem, classificador, estados |
-| [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md) | Tabelas, colunas e consultas PostgREST |
-| [GUIA_DE_CRIACAO](docs/GUIA_DE_CRIACAO.md) | Como montar o projeto do zero |
-| [REFERENCIA](docs/REFERENCIA.md) | Comandos, callbacks, atalhos e módulos |
-| [ADAPTACAO](docs/ADAPTACAO.md) | Como trocar de domínio e remover dados de origem |
-| [PROBLEMAS_CONHECIDOS](docs/PROBLEMAS_CONHECIDOS.md) | Bugs e melhorias identificados por engenharia reversa |
+| [ARQUITETURA](docs/ARQUITETURA.md)                         | Camadas, fluxo de mensagem, classificador, estados                                            |
+| [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md)                   | Tabelas, colunas e consultas PostgREST                                                        |
+| [GUIA_DE_CRIACAO](docs/GUIA_DE_CRIACAO.md)                 | Como montar o projeto do zero                                                                 |
+| [REFERENCIA](docs/REFERENCIA.md)                           | Comandos, callbacks, atalhos e módulos                                                        |
+| [ADAPTACAO](docs/ADAPTACAO.md)                             | Como trocar de domínio e remover dados de origem                                              |
+| [PROBLEMAS_CONHECIDOS](docs/PROBLEMAS_CONHECIDOS.md)       | Bugs e melhorias identificados por engenharia reversa                                         |
 
 ## Segurança: leia antes de publicar
 
