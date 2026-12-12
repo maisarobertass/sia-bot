@@ -137,6 +137,3 @@ Referência completa em [`docs/REFERENCIA.md`](docs/REFERENCIA.md).
 - [ ] Persistência de estados (para mais de uma instância)
 - [ ] Script de ingestão de manuais em PDF
 
-## Licença
-
-Defina a licença do repositório (por exemplo MIT) e adicione o arquivo `LICENSE`.
